@@ -136,4 +136,20 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> signOut() {
     return _handleAuthErrors(()=>_dataSource.signOut());
   }
+
+  @override
+  Future<AppUser?> reloadCurrentUser() {
+    return _handleAuthErrors(()async {
+      final user = await _dataSource.reloadCurrentUser();
+      if(user == null){
+        return null;
+      }
+      return _mapFirebaseUser(user);
+    });
+  }
+
+  @override
+  Stream<AppUser?> get userChanges{
+    return _dataSource.userChanges.map((user) => user == null ? null : _mapFirebaseUser(user));
+  }
 }

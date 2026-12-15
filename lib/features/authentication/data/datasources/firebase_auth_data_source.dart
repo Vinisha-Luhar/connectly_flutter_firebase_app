@@ -68,4 +68,7 @@ class FirebaseAuthDataSource {
 
     return _firebaseAuth.currentUser;
   }
+
+  Stream<User?> get userChanges => _firebaseAuth.userChanges();
+
 }

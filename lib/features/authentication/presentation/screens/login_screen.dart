@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/errors/auth_failure.dart';
 import '../providers/auth_controller.dart';
+import 'package:flutter/foundation.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -143,7 +144,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       },
                     ),
                     const SizedBox(height: 24),
-
+                    Align(alignment: Alignment.centerRight,
+                      child: TextButton(
+                          onPressed: authState.isLoading ? null : ()=>context.pushNamed('forgot-password'),
+                          child: const Text('Forgot Password?'))
+                    ),
+                    const SizedBox(height: 10),
                     SizedBox(
                       height: 52,
                       child: ElevatedButton(

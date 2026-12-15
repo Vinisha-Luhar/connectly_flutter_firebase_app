@@ -7,6 +7,6 @@ class GetAuthState {
   const GetAuthState(this._repository);
 
   Stream<AppUser?> call() {
-    return _repository.authStateChanges;
+    return _repository.userChanges;
   }
 }

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../providers/auth_controller.dart';
-import '../providers/auth_providers.dart';
 import '../../domain/errors/auth_failure.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
@@ -214,6 +213,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     );
   }
 
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -221,21 +221,40 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     FocusScope.of(context).unfocus();
 
-    await ref.read(authControllerProvider.notifier).signUp(
+    final controller = ref.read(authControllerProvider.notifier);
+
+    // Step 1: Create account.
+    await controller.signUp(
       email: _emailController.text.trim(),
       password: _passwordController.text,
     );
 
     if (!mounted) return;
 
-    final authState = ref.read(authControllerProvider);
+    var authState = ref.read(authControllerProvider);
 
-    if (!authState.hasError) {
+    if (authState.hasError) {
+      return;
+    }
+
+    // Step 2: Send verification email.
+    await controller.sendEmailVerification();
+
+    if (!mounted) return;
+
+    authState = ref.read(authControllerProvider);
+
+    if (authState.hasError) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created successfully.'),
+        SnackBar(
+          content: Text(authState.error.toString()),
         ),
       );
+      return;
     }
+
+    // Step 3: Navigate to verification screen.
+    context.go('/verify-email');
   }
+
 }

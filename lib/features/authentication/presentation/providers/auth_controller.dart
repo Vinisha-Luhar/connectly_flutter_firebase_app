@@ -1,3 +1,4 @@
+import 'package:connectly/features/authentication/domain/entities/app_user.dart';
 import 'package:connectly/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,6 +66,18 @@ class AuthController extends AsyncNotifier<void> {
     state = await AsyncValue.guard(() async {
       await ref.read(signOutProvider)();
     });
+  }
+
+  Future<AppUser?> reloadCurrentUser()async{
+    state = const AsyncLoading();
+    AppUser? refreshedUser;
+    state = await AsyncValue.guard(()async{
+      refreshedUser = await ref.read(reloadCurrentUserProvider).call();
+    });
+    if(state.hasError){
+      Error.throwWithStackTrace(state.error!, state.stackTrace!);
+    }
+    return refreshedUser;
   }
 }
 

@@ -3,6 +3,7 @@ import 'package:connectly/features/authentication/data/repositories/auth_reposit
 import 'package:connectly/features/authentication/domain/entities/app_user.dart';
 import 'package:connectly/features/authentication/domain/repositories/auth_repository.dart';
 import 'package:connectly/features/authentication/domain/usecases/get_auth_state.dart';
+import 'package:connectly/features/authentication/domain/usecases/reload_current_user.dart';
 import 'package:connectly/features/authentication/domain/usecases/send_email_verification.dart';
 import 'package:connectly/features/authentication/domain/usecases/send_password_reset_email.dart';
 import 'package:connectly/features/authentication/domain/usecases/sign_in_with_email.dart';
@@ -76,4 +77,9 @@ final authStateProvider = StreamProvider<AppUser?>((ref) {
   );
 
   return getAuthState();
+});
+
+final reloadCurrentUserProvider = Provider<ReloadCurrentUser>((ref){
+  final repository = ref.watch(authRepositoryProvider);
+  return ReloadCurrentUser(repository);
 });
